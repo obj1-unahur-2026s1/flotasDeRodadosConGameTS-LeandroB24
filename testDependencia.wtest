@@ -1,0 +1,53 @@
+import InteriorYMotorTrafic.*
+import dependencias.*
+import rodados.*
+import pedidos.*
+
+describe "Tests etapa 1 con dos dependencias" {
+  const deportes = new Dependencia(empleados = 45)
+  const cultura = new Dependencia(empleados = 31)
+  var cachito = new Corsa(color = "rojo")
+  const pedido1 = new Pedido(distancia=960,tiempoMaximo=8,cantidadPasajeros=4)
+
+  method initialize(){
+    deportes.agregar(cachito)
+    deportes.agregar(new Corsa(color = "azul"))
+    deportes.agregar(new Corsa(color = "verde"))
+    deportes.agregar(new Kwid(tieneTanqueAdicional = true))
+    deportes.agregar(new AutoEspecial(capacidad=5,velocidad=160,peso=1200,color="beige"))
+
+    cultura.agregar(cachito)
+    cultura.agregar(new Kwid(tieneTanqueAdicional = true))
+    cultura.agregar(new Kwid(tieneTanqueAdicional = true))
+    cultura.agregar(new Kwid(tieneTanqueAdicional = false))
+    cultura.agregar(trafic)
+    trafic.cambiarInterior(popular)
+    trafic.cambiarMotor(bataton)
+
+    //ETAPA 2:
+    pedido1.agregarColoresIncompatibles("azul")
+    pedido1.agregarColoresIncompatibles("negro")
+
+  }
+  test "Deportes tiene un peso total de 6450" {
+      assert.equals(1300*3 + 1350 + 1200, deportes.pesoTotalFlota())
+  }
+  test "Capacidad faltante de deportes es 25"{
+    assert.equals(25, deportes.capacidadFaltante())
+  }
+  test "Cachito puede satisfacer pedido de 960km de 8hs para 4 pasajeros"{
+    assert.that(pedido1.puedeSatisfacerlo(cachito))
+  }
+  test "Cachito NO puede satisfacer pedido de 960km de 8hs para 6 pasajeros al agregar rojo a coloresIncompatibles"{
+    pedido1.agregarColoresIncompatibles("rojo")
+    assert.notThat(pedido1.puedeSatisfacerlo(cachito))
+  }
+  test "Cachito NO puede satisfacer pedido de 960km de 8hs para 6 pasajeros al agregar 6 pasajeros"{
+    pedido1.cambiarCantidadPasajeros(6)
+    assert.notThat(pedido1.puedeSatisfacerlo(cachito))
+  }
+  test "Cachito NO puede satisfacer pedido de 960km de 8hs para 6 pasajeros al cambiar tiempoMaximo a 6hs"{
+    pedido1.cambiarTiempoMaximo(6)
+    assert.notThat(pedido1.puedeSatisfacerlo(cachito))
+  }
+}
